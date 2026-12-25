@@ -5,8 +5,8 @@
   **Set of collaborative robots with self-docking and navigation via sensor fusion and odometry**
 
   ![Estado](https://img.shields.io/badge/Status-On%20development-yellow?style=for-the-badge)
-  ![Licence](https://img.shields.io/badge/Licencia-IPN%20%2F%20Academic%20use-red?style=for-the-badge)
-  ![Tecnology](https://img.shields.io/badge/UWB-Hardware-orange?style=for-the-badge)
+  ![Licence](https://img.shields.io/badge/Licence-IPN%20%2F%20Academic%20use-red?style=for-the-badge)
+  ![Tecnology](https://img.shields.io/badge/Hardware-UWB DW3000-orange?style=for-the-badge)
 
   <!-- <img src="assets/demo.png" alt="Demo de ChokobotUwb" width="600"> -->
 </div>
