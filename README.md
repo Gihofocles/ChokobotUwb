@@ -1,6 +1,6 @@
 <div align="center">
 
-  # ChokobotUwb
+  # Chokobots UWB
 
   **Set of collaborative robots with self-docking and navigation via sensor fusion and odometry**
 
