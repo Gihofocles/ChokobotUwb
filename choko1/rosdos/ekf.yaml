@@ -1,0 +1,53 @@
+/**:
+  ros__parameters:
+    use_sim_time: false
+    frequency: 20.0
+    sensor_timeout: 0.1
+    two_d_mode: true
+    publish_tf: true
+    
+    # --- POSICIÓN INICIAL ---
+    # Formato: [x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az]
+    initial_state: [0.45, 0.56, 0.0, 
+                    0.0, 0.0, 0.0, 
+                    0.0, 0.0, 0.0, 
+                    0.0, 0.0, 0.0, 
+                    0.0, 0.0, 0.0]
+
+    # CAMBIO 1: El mundo es 'map' porque usas UWB (posicionamiento global)
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: map 
+
+    # --- ODOMETRÍA (Encoder) ---
+    # CAMBIO 2: No uses X e Y de los encoders. Usa solo velocidades (vX, vY, vYaw)
+    odom0: odom
+    odom0_config: [false, false, false, # X, Y, Z (Desactivados)
+                   false, false, false, # roll, pitch, yaw
+                   true,  true,  false, # vX, vY (Velocidades activas)
+                   false, false, true,  # vroll, vpitch, vYaw
+                   false, false, false]
+    odom0_differential: false
+    odom0_relative: false
+
+    # --- IMU ---
+    imu0: imu/data
+    imu0_config: [false, false, false, 
+                  false, false, true,  # Yaw (Orientación)
+                  false, false, false, 
+                  false, false, true,  # vYaw (Velocidad angular)
+                  false, false, false]
+    imu0_differential: false
+    imu0_relative: true # Útil para que el Yaw inicial sea 0 y no salte
+
+    # --- UWB ---
+    # CAMBIO 3: El UWB es el encargado de la posición absoluta X e Y
+    pose0: uwb/position
+    pose0_config: [true,  true,  false, # X, Y activos
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    pose0_differential: false
+    pose0_relative: false

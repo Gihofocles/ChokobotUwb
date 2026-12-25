@@ -1,0 +1,70 @@
+version: "3.8"
+
+# --- Configuración Base para ROS 2 ---
+x-ros-base: &ros-base
+  image: ros:humble-ros-base
+  network_mode: "host"
+  ipc: host
+  environment:
+    - ROS_DOMAIN_ID=42
+    - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+    - PYTHONUNBUFFERED=1
+  volumes:
+    - ./:/app
+  working_dir: /app
+
+services:
+  # --- BROKER MQTT ---
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto_broker
+    network_mode: "host"
+    restart: unless-stopped
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  # --- NODE-RED ---
+  node-red:
+    image: nodered/node-red:latest
+    command: ["--", "--safe"]
+    container_name: nodered
+    network_mode: "host" # Al estar en host, ya no necesitas el mapeo de ports
+    restart: unless-stopped
+    environment:
+      - TZ=America/Mexico_City
+    volumes:
+      - node_red_data:/data
+
+  # --- MQTT BRIDGE (ROS 2 -> MQTT) ---
+  mqtt_bridge:
+    <<: *ros-base
+    container_name: mqtt_bridge_node
+    depends_on:
+      - mosquitto
+    command: >
+      bash -c "
+      apt-get update && 
+      apt-get install -y python3-pip && 
+      pip3 install paho-mqtt && 
+      python3 mqtt_bridge.py"
+
+  # --- CONTENEDOR DE ESPERA ROS ---
+  ros_idle:
+    <<: *ros-base
+    container_name: ros2_idle_container
+    stdin_open: true
+    tty: true
+    command: sleep infinity
+
+  sequencer:
+    <<: *ros-base
+    container_name: robot1_sequencer
+    restart: always
+    # Eliminamos profiles: ["manual"] para que inicie con el docker-compose up
+    command: >
+      python3 /app/astar.py --ros-args -r __ns:=/robot1
+
+# --- DECLARACIÓN DE VOLÚMENES GLOBALES ---
+volumes:
+  node_red_data:
+    external: true

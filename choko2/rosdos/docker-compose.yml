@@ -1,0 +1,62 @@
+x-ros-base: &ros-base
+  image: ros:humble-ros-base
+  network_mode: "host"
+  ipc: host
+  # Aquí están los DNS públicos para que el apt-get y el pip no fallen
+  dns:
+    - 8.8.8.8
+    - 1.1.1.1
+  environment:
+    - ROS_DOMAIN_ID=42
+    - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+    - PYTHONUNBUFFERED=1
+  volumes:
+    - ./:/app
+  working_dir: /app
+
+services:
+  ekf_localization:
+    <<: *ros-base
+    container_name: robot1_ekf
+    command: >
+      bash -c "apt-get update && apt-get install -y ros-humble-robot-localization ros-humble-diagnostic-updater && 
+               ros2 run robot_localization ekf_node --ros-args --params-file /app/ekf.yaml -r __ns:=/robot2"
+
+  serial_bridge:
+    <<: *ros-base
+    container_name: robot2_serial_bridge
+    privileged: true
+    devices:
+      - "/dev/ttyUSB0:/dev/esp_odom"
+    command: >
+      bash -c "apt-get update && apt-get install -y python3-serial &&
+               python3 /app/serial_bridge.py --ros-args -p puerto_com:=/dev/esp_odom -r __ns:=/robot2"
+
+  uwb_node:
+    <<: *ros-base
+    container_name: robot2_uwb
+    privileged: true
+    devices:
+      - "/dev/ttyUSB1:/dev/esp_uwb"
+    command: >
+      bash -c "apt-get update && apt-get install -y python3-serial python3-numpy python3-pip &&
+               pip3 install easy-trilateration --ignore-installed &&
+               python3 /app/uwb_localization_node.py --ros-args -p puerto_com:=/dev/esp_uwb -r __ns:=/robot2"
+
+  servo_choko:
+    <<: *ros-base
+    container_name: choko_servo_node
+    privileged: true
+    # 1. Le decimos a Docker que cree un puente directo a la placa
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - ROS_DOMAIN_ID=42
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - PYTHONUNBUFFERED=1
+      # 2. Le decimos a Python que use ese puente en lugar de localhost
+      - PIGPIO_ADDR=host.docker.internal 
+      - PIGPIO_PORT=8888
+    command: >
+      bash -c "apt-get update && apt-get install -y python3-gpiozero python3-pigpio &&
+               python3 /app/servo.py --ros-args -r __ns:=/robot2"

@@ -1,0 +1,8 @@
+ROBOT: 2
+reset
+reset
+V120
+F1
+Z90
+T90
+B1
