@@ -25,7 +25,9 @@ To mitigate measurement errors arising from data flow interruptions and indoor d
 
 State estimation is executed within **ROS 2** via the `robot_localization` package. To minimize drift associated with wheel slippage, accumulated X-Y odometry from encoders is omitted. Instead, an **Extended Kalman Filter (EKF)** fuses absolute UWB positioning, orientation and acceleration data from a **GY-87 IMU**, and kinematic wheel velocities. Experimental validation confirms that the system maintains robust position tracking despite packet loss, delivering reliable spatial estimates for continuous navigation.
 
-<center><img src="assets/SysArq.png" alt="System arquitecture" width="200"></center>
+**System architecture**:
+
+<center><img src="assets/SysArq.png" alt="System arquitecture" width="300"></center>
 
 ## Characteristics
 - ** UWB DW3000 based RTLS**
